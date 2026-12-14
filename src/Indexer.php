@@ -43,8 +43,9 @@ class Indexer
 
     /**
      * @throws ExceptionInterface
+     * @throws \Symfony\Component\Serializer\Exception\ExceptionInterface
      */
-    public function scheduleIndex($index, ElasticaDocument $document)
+    public function scheduleIndex($index, ElasticaDocument $document): void
     {
         $document->setIndex($index instanceof Index ? $index->getName() : $index);
         $this->updateDocumentData($document);
@@ -57,7 +58,7 @@ class Indexer
     /**
      * @throws ExceptionInterface
      */
-    public function scheduleDelete($index, string $id)
+    public function scheduleDelete($index, string $id): void
     {
         $document = new Document($id);
         $document->setIndex($index instanceof Index ? $index->getName() : $index);
@@ -68,8 +69,9 @@ class Indexer
 
     /**
      * @throws ExceptionInterface
+     * @throws \Symfony\Component\Serializer\Exception\ExceptionInterface
      */
-    public function scheduleUpdate($index, ElasticaDocument $document)
+    public function scheduleUpdate($index, ElasticaDocument $document): void
     {
         $document->setIndex($index instanceof Index ? $index->getName() : $index);
         $this->updateDocumentData($document);
@@ -81,8 +83,9 @@ class Indexer
 
     /**
      * @throws ExceptionInterface
+     * @throws \Symfony\Component\Serializer\Exception\ExceptionInterface
      */
-    public function scheduleCreate($index, ElasticaDocument $document)
+    public function scheduleCreate($index, ElasticaDocument $document): void
     {
         $document->setIndex($index instanceof Index ? $index->getName() : $index);
         $this->updateDocumentData($document);
@@ -126,7 +129,7 @@ class Indexer
     /**
      * @throws ExceptionInterface
      */
-    public function refresh($index)
+    public function refresh($index): void
     {
         $indexName = $index instanceof Index ? $index->getName() : $index;
 
@@ -176,7 +179,7 @@ class Indexer
         }
     }
 
-    private function refreshBulkRequestParams()
+    private function refreshBulkRequestParams(): void
     {
         if (!$this->currentBulk) {
             return;
@@ -187,6 +190,9 @@ class Indexer
         }
     }
 
+    /**
+     * @throws \Symfony\Component\Serializer\Exception\ExceptionInterface
+     */
     private function updateDocumentData(ElasticaDocument $document): void
     {
         if ($document instanceof Document && null !== $document->getModel()) {

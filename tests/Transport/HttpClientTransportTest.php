@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /*
  * This file is part of the jolicode/elastically library.
  *
@@ -61,7 +59,7 @@ final class HttpClientTransportTest extends BaseTestCase
         $this->assertTrue($response->isOk());
     }
 
-    public function testHttpClientIsCalledOnSearch()
+    public function testHttpClientIsCalledOnSearch(): void
     {
         $responses = [
             new MockResponse(
@@ -93,7 +91,7 @@ final class HttpClientTransportTest extends BaseTestCase
         $this->assertSame(0, $results->getTotalHits());
     }
 
-    public function testHttpClientHandleErrorIdentically()
+    public function testHttpClientHandleErrorIdentically(): void
     {
         $clientHttpClient = $this->getClient(null, [
             'log' => false,
@@ -134,7 +132,7 @@ final class HttpClientTransportTest extends BaseTestCase
         $this->runOnBothAndCompare($clientHttpClient, $clientNativeTransport);
     }
 
-    private function runOnBothAndCompare(Client $clientHttpClient, Client $clientNative)
+    private function runOnBothAndCompare(Client $clientHttpClient, Client $clientNative): void
     {
         try {
             $clientHttpClient->getIndex(__FUNCTION__)->search();
