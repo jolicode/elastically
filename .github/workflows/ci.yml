@@ -92,7 +92,7 @@ jobs:
                     discovery.type: single-node
                     xpack.security.enabled: false
                     http.port: 9999
-                    ES_JAVA_OPTS: -Xms1g -Xmx1g
+                    ES_JAVA_OPTS: -Xms1g -Xmx1g -XX:-UseContainerSupport
         steps:
             - name: Checkout
               uses: actions/checkout@v4
