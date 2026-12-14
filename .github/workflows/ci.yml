@@ -92,8 +92,13 @@ jobs:
               with:
                   php-version: ${{ matrix.php-version }}
 
-              # We need Flex to enfore Symfony version with `SYMFONY_REQUIRE` env var
+              # We need Flex to enforce Symfony version with `SYMFONY_REQUIRE` env var
+            - name: Install Symfony Flex for PHP 8.0
+              if: matrix.php-version == '8.0'
+              run: composer global require --no-progress --no-scripts --no-plugins symfony/flex:^1.22
+
             - name: Install Symfony Flex
+              if: matrix.php-version != '8.0'
               run: composer global require --no-progress --no-scripts --no-plugins symfony/flex
 
             - name: Enable Symfony Flex
