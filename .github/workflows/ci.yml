@@ -53,9 +53,9 @@ jobs:
                       symfony-version: "5.4.*"
                       composer-flags: "--prefer-lowest"
                       es-version: "7.17.3"
-                    # Symfony 6.4 is the oldest version allowed by the property-info conflict
+                    # Every lowest supported version && Symfony 6
                     - php-version: "8.1"
-                      symfony-version: "6.4.*"
+                      symfony-version: "6.2.*"
                       composer-flags: ""
                       es-version: "7.17.3"
                     # PHP 8.1, latest SF 6, ES 7
