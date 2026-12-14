@@ -88,6 +88,7 @@ jobs:
                 image: docker.elastic.co/elasticsearch/elasticsearch:${{ matrix.es-version }}
                 ports:
                     - 9999:9999
+                options: --cgroupns=host
                 env:
                     discovery.type: single-node
                     xpack.security.enabled: false
@@ -177,6 +178,7 @@ jobs:
                 image: ${{ matrix.os-image }}
                 ports:
                     - 9999:9999
+                options: --cgroupns=host
                 env:
                     discovery.type: single-node
                     plugins.security.disabled: true
