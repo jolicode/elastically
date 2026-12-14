@@ -93,6 +93,7 @@ jobs:
                     discovery.type: single-node
                     xpack.security.enabled: false
                     http.port: 9999
+                    action.destructive_requires_name: false
                     ES_JAVA_OPTS: -Xms1g -Xmx1g -XX:-UseContainerSupport
         steps:
             - name: Checkout
@@ -183,6 +184,7 @@ jobs:
                     discovery.type: single-node
                     plugins.security.disabled: true
                     http.port: 9999
+                    action.destructive_requires_name: false
         steps:
             - name: Checkout
               uses: actions/checkout@v4
