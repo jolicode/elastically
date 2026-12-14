@@ -205,9 +205,10 @@ class Indexer
 
         // This check is added for BC-compatibility with older version
         // But a deprecation could be added and this could be removed in 2.x versions (?)
-        if (\is_object($document->getData())) { // @phpstan-ignore function.impossibleType
-            $context = $this->contextBuilder->buildContext(\get_class($document->getData())); // @phpstan-ignore argument.type
-            $data = $this->serializer->serialize($document->getData(), 'json', $context);
+        $documentData = $document->getData();
+        if (\is_object($documentData)) { // @phpstan-ignore function.impossibleType
+            $context = $this->contextBuilder->buildContext((string) $documentData::class);
+            $data = $this->serializer->serialize($documentData, 'json', $context);
             $document->setData($data);
         }
     }
