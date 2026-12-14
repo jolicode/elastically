@@ -126,9 +126,23 @@ jobs:
 
             - name: Wait for ES to be ready
               run: |
-                  while ! curl -s -X GET http://127.0.0.1:9999/_cluster/health\?wait_for_status\=green\&timeout\=60s | grep -q '"status":"green"'
-                  do
-                    echo "==> Waiting for cluster green status" && sleep 1
+                  for attempt in $(seq 1 180); do
+                    response="$(curl --fail --silent --show-error http://127.0.0.1:9999/_cluster/health?wait_for_status=green\&timeout=5s || true)"
+                    if grep -q '"status":"green"' <<< "$response"; then
+                      exit 0
+                    fi
+                    echo "==> Waiting for cluster green status (attempt ${attempt}/180): ${response:-<no response>}"
+                    sleep 1
+                  done
+                  echo "Elasticsearch did not become ready"
+                  exit 1
+
+            - name: Show Elasticsearch logs
+              if: failure()
+              run: |
+                  docker ps -a
+                  for container in $(docker ps -aq --filter ancestor=docker.elastic.co/elasticsearch/elasticsearch:${{ matrix.es-version }}); do
+                    docker logs "$container"
                   done
 
             - name: Run Tests
