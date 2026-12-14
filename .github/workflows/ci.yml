@@ -2,7 +2,7 @@ name: CI
 
 on:
     push:
-        branches: [master]
+        branches: [master, 1.x]
     pull_request:
     schedule:
         - cron: "0 0 * * MON"
@@ -73,6 +73,16 @@ jobs:
                       symfony-version: "7.*"
                       composer-flags: ""
                       es-version: "8.2.0"
+                    # PHP 8.4, SF 7.4, ES 7
+                    - php-version: "8.4"
+                      symfony-version: "7.4.*"
+                      composer-flags: ""
+                      es-version: "7.17.3"
+                    # PHP 8.5, latest SF 8, ES 7
+                    - php-version: "8.5"
+                      symfony-version: "8.*"
+                      composer-flags: ""
+                      es-version: "7.17.3"
         steps:
             - name: Checkout
               uses: actions/checkout@v4
