@@ -41,7 +41,7 @@ jobs:
 
     tests_es:
         name: Test PHP ${{ matrix.php-version }} & Symfony ${{ matrix.symfony-version }} ${{ matrix.composer-flags }} & Elasticsearch ${{ matrix.es-version }}
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-22.04
         env:
             SYMFONY_REQUIRE: ${{ matrix.symfony-version }}
         strategy:
@@ -151,7 +151,7 @@ jobs:
 
     tests_opensearch:
         name: Test PHP ${{ matrix.php-version }} & Symfony ${{ matrix.symfony-version }} ${{ matrix.composer-flags }} & OpenSearch ${{ matrix.os-version }}
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-22.04
         env:
             SYMFONY_REQUIRE: ${{ matrix.symfony-version }}
         strategy:
