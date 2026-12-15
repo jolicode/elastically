@@ -31,7 +31,6 @@ use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Symfony\Contracts\HttpClient\ResponseInterface as HttpResponseInterface;
 
 /**
  * Implement Symfony HttpClient as an Elastica Transport.
@@ -103,11 +102,23 @@ class HttpClientTransport extends AbstractTransport
             }
 
             $response = $this->client->request($method, $uri, $options);
-            $elasticaResponse = $this->createElasticaResponse($response);
+            try {
+                try {
+                    $content = $response->getContent();
+                } catch (ClientException|ServerException $e) { // Error 4xx and 5xx
+                    $content = $response->getContent(false);
+                }
+
+                $elasticaResponse = new Response($content, $response->getStatusCode());
+            } finally {
+                $response->cancel();
+            }
         } catch (HttpExceptionInterface $e) {
             throw new HttpException($e->getCode(), $request);
         } catch (TransportExceptionInterface $e) {
             throw new ConnectionException($e->getMessage(), $request);
+            // Symfony 5.4 can convert a missing curl metadata field into an ErrorException.
+            // @phpstan-ignore-next-line deadCatch
         } catch (\ErrorException $e) {
             throw new HttpException($e->getCode(), $request);
         }
@@ -129,34 +140,6 @@ class HttpClientTransport extends AbstractTransport
         }
 
         return $elasticaResponse;
-    }
-
-    /**
-     * @throws \ErrorException
-     * @throws ClientExceptionInterface
-     * @throws RedirectionExceptionInterface
-     * @throws ServerExceptionInterface
-     * @throws TransportExceptionInterface
-     */
-    private function createElasticaResponse(HttpResponseInterface $response): Response
-    {
-        try {
-            $content = $response->getContent();
-            $status = $response->getStatusCode();
-            $response->cancel();
-
-            return new Response($content, $status);
-        } catch (ClientException|ServerException $e) { // Error 4xx and 5xx
-            $content = $response->getContent(false);
-            $status = $response->getStatusCode();
-            $response->cancel();
-
-            return new Response($content, $status);
-        } catch (TransportExceptionInterface|\ErrorException $e) {
-            $response->cancel();
-
-            throw $e;
-        }
     }
 
     protected function _getUri(Request $request, Connection $connection): string

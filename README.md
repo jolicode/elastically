@@ -13,7 +13,7 @@ Main features:
 - Symfony HttpClient compatible transport (**optional**);
 - Symfony support (**optional**):
     - See dedicated [chapter](#usage-in-symfony);
-    - Tested with Symfony 5.4 to 7;
+    - Tested with Symfony 5.4 to 8;
     - Symfony Messenger Handler support (with or without spool);
 
 > [!IMPORTANT]
@@ -24,6 +24,20 @@ Works with **Elasticsearch 8+** but is not officially supported by Elastica yet.
 Works with **OpenSearch 1 and 2**.
 
 You can check the [changelog](CHANGELOG.md) and the [upgrade](UPGRADE.md) documents.
+
+## Supported branches
+
+The `master` branch targets the 2.x line: PHP 8.2+, Elastica 8 or 9, Elasticsearch 8+, and Symfony 6.4, 7.4, or 8.
+
+The `1.x` branch keeps Elastica 7 compatibility for Elasticsearch 7 users. It supports PHP 8.0+, Symfony 5.4 through 8, Elasticsearch 7+, and OpenSearch 1 or 2.
+
+Until a 1.x release is tagged, install the branch explicitly:
+
+```
+composer require jolicode/elastically:dev-1.x
+```
+
+The 1.x and 2.x lines are maintained separately and should not be mixed.
 
 ## Installation
 
