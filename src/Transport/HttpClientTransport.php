@@ -141,9 +141,17 @@ class HttpClientTransport extends AbstractTransport
     private function createElasticaResponse(HttpResponseInterface $response): Response
     {
         try {
-            return new Response($response->getContent(), $response->getStatusCode());
+            $content = $response->getContent();
+            $status = $response->getStatusCode();
+            $response->cancel();
+
+            return new Response($content, $status);
         } catch (ClientException|ServerException $e) { // Error 4xx and 5xx
-            return new Response($response->getContent(false), $response->getStatusCode());
+            $content = $response->getContent(false);
+            $status = $response->getStatusCode();
+            $response->cancel();
+
+            return new Response($content, $status);
         } catch (TransportExceptionInterface|\ErrorException $e) {
             $response->cancel();
 
