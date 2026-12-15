@@ -31,7 +31,7 @@ The `master` branch targets the 2.x line: PHP 8.2+, Elastica 8 or 9, Elasticsear
 
 The `1.x` branch keeps Elastica 7 compatibility for Elasticsearch 7 users. It supports PHP 8.0+, Symfony 5.4 through 8, Elasticsearch 7+, and OpenSearch 1 or 2.
 
-Until a 1.x release is tagged, install the branch explicitly:
+Once the `1.x` branch is published, install it explicitly until a release is tagged:
 
 ```
 composer require jolicode/elastically:dev-1.x
