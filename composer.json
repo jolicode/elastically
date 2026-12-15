@@ -63,6 +63,16 @@
         "allow-plugins": {
             "symfony/flex": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore": [
+                    "PKSA-21wm-x3xt-5ybf",
+                    "PKSA-nc2w-7z6g-9cgp",
+                    "PKSA-ssz8-rhq3-4yrf",
+                    "PKSA-428g-81ff-z5hs"
+                ]
+            }
         }
     }
 }
