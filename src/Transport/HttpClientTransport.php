@@ -97,7 +97,12 @@ class HttpClientTransport extends AbstractTransport
         }
 
         try {
-            $response = $this->client->request($method, $this->_getUri($request, $connection), $options);
+            $uri = $this->_getUri($request, $connection);
+            if (false === parse_url($uri)) {
+                throw new HttpException(\CURLE_URL_MALFORMAT, $request);
+            }
+
+            $response = $this->client->request($method, $uri, $options);
             $elasticaResponse = $this->createElasticaResponse($response);
         } catch (HttpExceptionInterface $e) {
             throw new HttpException($e->getCode(), $request);
