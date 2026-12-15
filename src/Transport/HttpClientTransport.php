@@ -96,21 +96,40 @@ class HttpClientTransport extends AbstractTransport
         }
 
         try {
-            $response = $this->client->request($method, $this->_getUri($request, $connection), $options);
-            $elasticaResponse = new Response($response->getContent(), $response->getStatusCode());
-        } catch (ClientException|ServerException $e) { // Error 4xx and 5xx
-            $elasticaResponse = new Response($response->getContent(false), $response->getStatusCode());
+            $uri = $this->_getUri($request, $connection);
+            if (false === filter_var($uri, \FILTER_VALIDATE_URL)) {
+                throw new HttpException(\CURLE_URL_MALFORMAT, $request);
+            }
+
+            $response = $this->client->request($method, $uri, $options);
+            try {
+                try {
+                    $content = $response->getContent();
+                } catch (ClientException|ServerException $e) { // Error 4xx and 5xx
+                    $content = $response->getContent(false);
+                }
+
+                $elasticaResponse = new Response($content, $response->getStatusCode());
+            } finally {
+                $response->cancel();
+            }
         } catch (HttpExceptionInterface $e) {
             throw new HttpException($e->getCode(), $request);
         } catch (TransportExceptionInterface $e) {
             throw new ConnectionException($e->getMessage(), $request);
+            // Symfony 5.4 can convert a missing curl metadata field into an ErrorException.
+            // @phpstan-ignore-next-line deadCatch
+        } catch (\ErrorException $e) {
+            throw new HttpException($e->getCode(), $request);
         }
 
         if ($connection->hasConfig('bigintConversion')) {
             $elasticaResponse->setJsonBigintConversion($connection->getConfig('bigintConversion'));
         }
 
-        $elasticaResponse->setTransferInfo($response->getInfo());
+        if ($elasticaResponse->getStatus() >= 200 && $elasticaResponse->getStatus() < 300) {
+            $elasticaResponse->setTransferInfo($response->getInfo());
+        }
 
         if ($elasticaResponse->hasError()) {
             throw new ResponseException($request, $elasticaResponse);

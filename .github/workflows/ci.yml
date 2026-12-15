@@ -2,7 +2,7 @@ name: CI
 
 on:
     push:
-        branches: [master]
+        branches: [master, 1.x]
     pull_request:
     schedule:
         - cron: "0 0 * * MON"
@@ -37,11 +37,11 @@ jobs:
               env:
                   REQUIRE_DEV: true
               with:
-                  args: analyse
+                  args: analyse --memory-limit=512M
 
     tests_es:
         name: Test PHP ${{ matrix.php-version }} & Symfony ${{ matrix.symfony-version }} ${{ matrix.composer-flags }} & Elasticsearch ${{ matrix.es-version }}
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-22.04
         env:
             SYMFONY_REQUIRE: ${{ matrix.symfony-version }}
         strategy:
@@ -73,6 +73,28 @@ jobs:
                       symfony-version: "7.*"
                       composer-flags: ""
                       es-version: "8.2.0"
+                    # PHP 8.4, SF 7.4, ES 7
+                    - php-version: "8.4"
+                      symfony-version: "7.4.*"
+                      composer-flags: ""
+                      es-version: "7.17.3"
+                    # PHP 8.5, latest SF 8, ES 7
+                    - php-version: "8.5"
+                      symfony-version: "8.*"
+                      composer-flags: ""
+                      es-version: "7.17.3"
+        services:
+            elasticsearch:
+                image: docker.elastic.co/elasticsearch/elasticsearch:${{ matrix.es-version }}
+                ports:
+                    - 9999:9999
+                options: --cgroupns=host
+                env:
+                    discovery.type: single-node
+                    xpack.security.enabled: false
+                    http.port: 9999
+                    action.destructive_requires_name: false
+                    ES_JAVA_OPTS: -Xms1g -Xmx1g -XX:-UseContainerSupport
         steps:
             - name: Checkout
               uses: actions/checkout@v4
@@ -82,8 +104,13 @@ jobs:
               with:
                   php-version: ${{ matrix.php-version }}
 
-              # We need Flex to enfore Symfony version with `SYMFONY_REQUIRE` env var
+              # We need Flex to enforce Symfony version with `SYMFONY_REQUIRE` env var
+            - name: Install Symfony Flex for PHP 8.0
+              if: matrix.php-version == '8.0'
+              run: composer global require --no-progress --no-scripts --no-plugins symfony/flex:^1.22
+
             - name: Install Symfony Flex
+              if: matrix.php-version != '8.0'
               run: composer global require --no-progress --no-scripts --no-plugins symfony/flex
 
             - name: Enable Symfony Flex
@@ -99,18 +126,25 @@ jobs:
                   sudo sysctl -w fs.file-max=262144
                   sudo sysctl -w vm.max_map_count=262144
 
-            - name: Runs Elasticsearch ${{ matrix.es-version }}
-              uses: elastic/elastic-github-actions/elasticsearch@master
-              with:
-                  security-enabled: false
-                  stack-version: ${{ matrix.es-version }}
-                  port: 9999
-
             - name: Wait for ES to be ready
               run: |
-                  while ! curl -s -X GET http://127.0.0.1:9999/_cluster/health\?wait_for_status\=green\&timeout\=60s | grep -q '"status":"green"'
-                  do
-                    echo "==> Waiting for cluster green status" && sleep 1
+                  for attempt in $(seq 1 180); do
+                    response="$(curl --fail --silent --show-error http://127.0.0.1:9999/_cluster/health?wait_for_status=green\&timeout=5s || true)"
+                    if grep -q '"status":"green"' <<< "$response"; then
+                      exit 0
+                    fi
+                    echo "==> Waiting for cluster green status (attempt ${attempt}/180): ${response:-<no response>}"
+                    sleep 1
+                  done
+                  echo "Elasticsearch did not become ready"
+                  exit 1
+
+            - name: Show Elasticsearch logs
+              if: failure()
+              run: |
+                  docker ps -a
+                  for container in $(docker ps -aq --filter ancestor=docker.elastic.co/elasticsearch/elasticsearch:${{ matrix.es-version }}); do
+                    docker logs "$container"
                   done
 
             - name: Run Tests
@@ -118,7 +152,7 @@ jobs:
 
     tests_opensearch:
         name: Test PHP ${{ matrix.php-version }} & Symfony ${{ matrix.symfony-version }} ${{ matrix.composer-flags }} & OpenSearch ${{ matrix.os-version }}
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-22.04
         env:
             SYMFONY_REQUIRE: ${{ matrix.symfony-version }}
         strategy:
@@ -145,10 +179,12 @@ jobs:
                 image: ${{ matrix.os-image }}
                 ports:
                     - 9999:9999
+                options: --cgroupns=host
                 env:
                     discovery.type: single-node
                     plugins.security.disabled: true
                     http.port: 9999
+                    action.destructive_requires_name: false
         steps:
             - name: Checkout
               uses: actions/checkout@v4

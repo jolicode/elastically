@@ -59,6 +59,7 @@ class IndexationRequestHandler
      * @throws ExceptionInterface
      * @throws UnrecoverableMessageHandlingException
      * @throws \Symfony\Component\Messenger\Exception\ExceptionInterface
+     * @throws \Symfony\Component\Serializer\Exception\ExceptionInterface
      */
     public function __invoke(IndexationRequestInterface $message): void
     {
@@ -116,8 +117,9 @@ class IndexationRequestHandler
     /**
      * @throws UnrecoverableMessageHandlingException
      * @throws ExceptionInterface
+     * @throws \Symfony\Component\Serializer\Exception\ExceptionInterface
      */
-    private function schedule(Indexer $indexer, IndexationRequest $indexationRequest)
+    private function schedule(Indexer $indexer, IndexationRequest $indexationRequest): void
     {
         try {
             $indexName = $this->indexNameMapper->getIndexNameFromClass($indexationRequest->getClassName());

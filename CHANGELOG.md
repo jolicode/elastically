@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add support for Symfony 8 on the 1.x branch (Elastica 7, for Elasticsearch 7 users)
+
+### Fixed
+
+- `IndexationRequestSpoolSubscriber` drains the whole in-memory queue with Symfony 8.1+, where `InMemoryTransport::get()` only returns one message by default (backport from 2.x)
+
 ## 1.9.1
 
 ### Fixed
