@@ -110,7 +110,9 @@ class HttpClientTransport extends AbstractTransport
             $elasticaResponse->setJsonBigintConversion($connection->getConfig('bigintConversion'));
         }
 
-        $elasticaResponse->setTransferInfo($response->getInfo());
+        if ($elasticaResponse->getStatus() > 0) {
+            $elasticaResponse->setTransferInfo($response->getInfo());
+        }
 
         if ($elasticaResponse->hasError()) {
             throw new ResponseException($request, $elasticaResponse);
