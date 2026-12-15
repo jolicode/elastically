@@ -31,6 +31,7 @@ use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface as HttpResponseInterface;
 
 /**
  * Implement Symfony HttpClient as an Elastica Transport.
@@ -97,13 +98,13 @@ class HttpClientTransport extends AbstractTransport
 
         try {
             $response = $this->client->request($method, $this->_getUri($request, $connection), $options);
-            $elasticaResponse = new Response($response->getContent(), $response->getStatusCode());
-        } catch (ClientException|ServerException $e) { // Error 4xx and 5xx
-            $elasticaResponse = new Response($response->getContent(false), $response->getStatusCode());
+            $elasticaResponse = $this->createElasticaResponse($response);
         } catch (HttpExceptionInterface $e) {
             throw new HttpException($e->getCode(), $request);
         } catch (TransportExceptionInterface $e) {
             throw new ConnectionException($e->getMessage(), $request);
+        } catch (\ErrorException $e) {
+            throw new HttpException($e->getCode(), $request);
         }
 
         if ($connection->hasConfig('bigintConversion')) {
@@ -123,6 +124,22 @@ class HttpClientTransport extends AbstractTransport
         }
 
         return $elasticaResponse;
+    }
+
+    /**
+     * @throws \ErrorException
+     * @throws ClientExceptionInterface
+     * @throws RedirectionExceptionInterface
+     * @throws ServerExceptionInterface
+     * @throws TransportExceptionInterface
+     */
+    private function createElasticaResponse(HttpResponseInterface $response): Response
+    {
+        try {
+            return new Response($response->getContent(), $response->getStatusCode());
+        } catch (ClientException|ServerException $e) { // Error 4xx and 5xx
+            return new Response($response->getContent(false), $response->getStatusCode());
+        }
     }
 
     protected function _getUri(Request $request, Connection $connection): string
