@@ -144,6 +144,10 @@ class HttpClientTransport extends AbstractTransport
             return new Response($response->getContent(), $response->getStatusCode());
         } catch (ClientException|ServerException $e) { // Error 4xx and 5xx
             return new Response($response->getContent(false), $response->getStatusCode());
+        } catch (TransportExceptionInterface|\ErrorException $e) {
+            $response->cancel();
+
+            throw $e;
         }
     }
 
