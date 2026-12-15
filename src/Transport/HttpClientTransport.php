@@ -98,7 +98,7 @@ class HttpClientTransport extends AbstractTransport
 
         try {
             $uri = $this->_getUri($request, $connection);
-            if (false === parse_url($uri)) {
+            if (false === filter_var($uri, \FILTER_VALIDATE_URL)) {
                 throw new HttpException(\CURLE_URL_MALFORMAT, $request);
             }
 
