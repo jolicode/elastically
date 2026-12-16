@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add support for Symfony 8 on the 1.x branch (Elastica 7, for Elasticsearch 7 users)
+- Allow `phpdocumentor/reflection-docblock` ^6.0
 
 ### Fixed
 

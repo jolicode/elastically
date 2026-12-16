@@ -17,7 +17,7 @@
     "require": {
         "php": ">=8.0",
         "ext-json": "*",
-        "phpdocumentor/reflection-docblock": "^4.4|^5.0",
+        "phpdocumentor/reflection-docblock": "^4.4|^5.0|^6.0",
         "ruflin/elastica": "^7.0",
         "symfony/deprecation-contracts": "^2.4 || ^3.0",
         "symfony/property-access": "^5.4 || ^6.0 || ^7.0 || ^8.0",
@@ -38,7 +38,8 @@
         "symfony/phpunit-bridge": "^6.2.3 || ^7.0 || ^8.0"
     },
     "conflict": {
-        "nikic/php-parser": "<4.7"
+        "nikic/php-parser": "<4.7",
+        "symfony/property-info": "6.4.32 || 7.4.4 || 8.0.4"
     },
     "autoload": {
         "psr-4": {
