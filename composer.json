@@ -30,6 +30,7 @@
         "friendsofphp/php-cs-fixer": "^3.95",
         "jane-php/json-schema": "^7.14.5",
         "jane-php/json-schema-runtime": "^7.14.5",
+        "nikic/php-parser": "^5.1",
         "phpstan/phpstan": "^2.1.31",
         "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
         "symfony/css-selector": "^6.4 || ^7.4 || ^8.0",
@@ -45,7 +46,7 @@
         "symfony/json-streamer": "Speeds up the serialization process"
     },
     "conflict": {
-        "nikic/php-parser": "<5.1",
+        "nikic/php-parser": "<4.7",
         "symfony/property-info": "<6.4.33 || >=7.0,<7.4.5 || >=8.0,<8.0.5"
     },
     "autoload": {
