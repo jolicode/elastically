@@ -45,7 +45,7 @@
         "symfony/json-streamer": "Speeds up the serialization process"
     },
     "conflict": {
-        "nikic/php-parser": "<4.7",
+        "nikic/php-parser": "<5.1",
         "symfony/property-info": "<6.4.33 || >=7.0,<7.4.5 || >=8.0,<8.0.5"
     },
     "autoload": {
