@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## 2.4.0
 
 ### Added
 
@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Allow phpdocumentor/reflection-docblock 6
-- `IndexBuilder::migrate()` now throws when the reindex task fails, instead of returning a partial index
+- Support PHP 8.6 (requires Elastica 9, Elastica 8 does not support PHP 8.6)
+- **Warning:** `IndexBuilder::migrate()` now throws a `RuntimeException` when the reindex task fails, instead of returning a partial index
 
 ## 2.3.0
 
